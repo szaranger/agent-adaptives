@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""CLI script: route a query to base or adapted model."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from agent_adaptives.cli import main
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(["route", *sys.argv[1:]]))

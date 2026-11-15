@@ -1,0 +1,16 @@
+{
+  "base_model": "qwen-small-base",
+  "adapter_model": "super-polite-lora",
+  "train_runtime_seconds": 3600,
+  "num_train_epochs": 3,
+  "num_train_samples": 14000,
+  "trainable_params": 3000000,
+  "all_params": 600000000,
+  "log_history": [
+    {"step": 100, "loss": 2.10},
+    {"step": 200, "loss": 1.55},
+    {"step": 300, "loss": 1.20},
+    {"step": 400, "loss": 0.98},
+    {"step": 500, "loss": 0.85}
+  ]
+}

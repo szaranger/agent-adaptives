@@ -1,0 +1,11 @@
+You are analyzing agent traces (conversations, tool calls, errors, fixes).
+Draft a reusable skill as JSON with keys:
+- name: short slug-like name
+- description: what the skill does
+- trigger: when to apply it
+- steps: ordered actionable steps
+- guardrails: safety/verification checks
+- rationale: why this skill helps
+- source_trace_ids: trace ids used
+
+Focus on repeated failure patterns and the fixes that resolved them.

@@ -1,0 +1,7 @@
+{
+  "queries": [
+    {"query": "request_with_retry", "type": "easy", "expected": ["file:client.py"]},
+    {"query": "fetch_data timeout", "type": "easy", "expected": ["file:service.py"]},
+    {"query": "network call flow from app to service", "type": "multi-hop", "expected": ["file:app.py", "file:client.py", "file:service.py"]}
+  ]
+}

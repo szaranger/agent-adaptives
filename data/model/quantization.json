@@ -1,0 +1,9 @@
+{
+  "quantized": true,
+  "method": "nf4",
+  "bits": 4,
+  "double_quant": true,
+  "compute_dtype": "bfloat16",
+  "base_model_size_bytes": 2400000000,
+  "adapter_size_bytes": 150000000
+}
