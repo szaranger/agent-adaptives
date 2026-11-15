@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-adaptives"
-version = "0.1.4"
+version = "0.1.12"
 description = "Library for behavior, knowledge, and model adaptation in AI agents."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,8 +27,13 @@ agent-adaptives-review = "agent_adaptives.cli:main_review"
 agent-adaptives-graph-build = "agent_adaptives.cli:main_graph_build"
 agent-adaptives-graph-query = "agent_adaptives.cli:main_graph_query"
 agent-adaptives-graph-benchmark = "agent_adaptives.cli:main_graph_benchmark"
+agent-adaptives-graph-stats = "agent_adaptives.cli:main_graph_stats"
+agent-adaptives-graph-update = "agent_adaptives.cli:main_graph_update"
 agent-adaptives-route = "agent_adaptives.cli:main_route"
 agent-adaptives-skills = "agent_adaptives.cli:main_skills"
+agent-adaptives-trace-stats = "agent_adaptives.cli:main_trace_stats"
+agent-adaptives-model-analyze = "agent_adaptives.cli:main_model_analyze"
+agent-adaptives-model-generate = "agent_adaptives.cli:main_model_generate"
 agent-adaptives-validate = "agent_adaptives.cli:main_validate"
 
 [tool.hatch.build.targets.wheel]

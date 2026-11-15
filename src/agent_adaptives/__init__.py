@@ -17,7 +17,7 @@ __all__ = [
     "RetrievalResult",
 ]
 
-__version__ = "0.1.4"
+__version__ = "0.1.12"
 
 if TYPE_CHECKING:
     from .common.config import Settings

@@ -156,3 +156,27 @@ class CodeKnowledgeGraph:
             return ""
         parts = [n.id, n.kind, n.name, n.path or "", json.dumps(n.metadata, ensure_ascii=False, sort_keys=True)]
         return "\n".join(parts)
+
+    def stats(self) -> dict:
+        """Return summary statistics for the graph."""
+        from collections import Counter
+
+        node_kinds = Counter(n.kind for n in self.nodes.values())
+        edge_kinds = Counter(e.kind for e in self.edges)
+        node_count = len(self.nodes)
+        edge_count = len(self.edges)
+        avg_out_degree = (sum(len(v) for v in self._out.values()) / node_count) if node_count else 0.0
+        top_out = sorted(
+            ((nid, len(self._out.get(nid, []))) for nid in self.nodes),
+            key=lambda x: x[1],
+            reverse=True,
+        )[:10]
+        return {
+            "root": self.root,
+            "nodes": node_count,
+            "edges": edge_count,
+            "node_kinds": dict(node_kinds),
+            "edge_kinds": dict(edge_kinds),
+            "avg_out_degree": avg_out_degree,
+            "top_out_degree": [{"node_id": nid, "out_degree": deg} for nid, deg in top_out if deg > 0],
+        }

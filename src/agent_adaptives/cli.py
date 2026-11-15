@@ -33,6 +33,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_gbuild.add_argument("--out", required=True, help="Output graph JSON path")
     p_gbuild.add_argument("--ext", action="append", default=None, help="File extension to include (e.g. .py). Repeatable")
 
+    p_gstats = sub.add_parser("graph-stats", help="Show statistics for a saved code knowledge graph")
+    p_gstats.add_argument("--graph", required=True, help="Path to graph JSON")
+    p_gstats.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_gupdate = sub.add_parser("graph-update", help="Incrementally update a saved graph from a changed source file")
+    p_gupdate.add_argument("--graph", required=True, help="Path to graph JSON")
+    p_gupdate.add_argument("--file", required=True, help="Changed source file path to re-index")
+    p_gupdate.add_argument("--root", default=None, help="Code root (defaults to graph root)")
+    p_gupdate.add_argument("--out", default=None, help="Output graph path (defaults to overwrite --graph)")
+    p_gupdate.add_argument("--json", action="store_true", help="Emit JSON output")
+
     p_gquery = sub.add_parser("graph-query", help="Query a code knowledge graph or compare baselines")
     p_gquery.add_argument("--graph", required=True, help="Path to graph JSON")
     p_gquery.add_argument("--query", required=True, help="Query string")
@@ -47,6 +58,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_route.add_argument("--default-target", choices=["base", "adapter"], default="base")
     p_route.add_argument("--json", action="store_true", help="Emit JSON decision")
 
+    p_mgen = sub.add_parser("model-generate", help="Generate/rout text with simulated or real (HF) model runners")
+    p_mgen.add_argument("--prompt", required=True, help="Prompt/query to generate for")
+    p_mgen.add_argument("--backend", choices=["simulated", "hf"], default="simulated", help="Generation backend")
+    p_mgen.add_argument("--mode", choices=["route", "base", "adapter", "compare"], default="route",
+                        help="Use router-selected target, force base/adapter, or compare base vs adapter")
+    p_mgen.add_argument("--base-model", default=None, help="Base model name/path (defaults to env/settings or echo-base)")
+    p_mgen.add_argument("--adapter-model", default=None, help="Adapter/LoRA name/path (defaults to env/settings for hf)")
+    p_mgen.add_argument("--max-new-tokens", type=int, default=128, help="Max new tokens for HF backend")
+    p_mgen.add_argument("--load-in-4bit", action="store_true", help="Load base model in 4-bit (HF backend, if supported)")
+    p_mgen.add_argument("--json", action="store_true", help="Emit JSON output")
+
     p_bench = sub.add_parser("graph-benchmark", help="Benchmark graph retrieval vs baselines on a codebase")
     p_bench.add_argument("--root", required=True, help="Codebase root to index and benchmark")
     p_bench.add_argument("--out", default=None, help="Optional output JSON path for benchmark report")
@@ -60,7 +82,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_skills.add_argument("--context", action="store_true", help="Print combined skill context instead of listing paths")
     p_skills.add_argument("--json", action="store_true", help="Emit JSON output")
 
-    sub.add_parser("validate", help="Run end-to-end validation workflow on sample data (repo checkout)")
+    p_tstats = sub.add_parser("trace-stats", help="Summarize trace outcomes (success/failure rates)")
+    p_tstats.add_argument("--traces", required=True, help="Path to trace JSON/JSONL file or directory")
+    p_tstats.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_analyze = sub.add_parser("model-analyze", help="Summarize model training/quantization artifacts")
+    p_analyze.add_argument("--stats", default=None, help="Path to training stats artifact (JSON/JSONL/CSV)")
+    p_analyze.add_argument("--quantization", default=None, help="Path to quantization metadata JSON")
+    p_analyze.add_argument("--base-size", default=None, help="Base model size bytes or JSON metadata path")
+    p_analyze.add_argument("--adapter-size", default=None, help="Adapter model size bytes or JSON metadata path")
+    p_analyze.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_val = sub.add_parser("validate", help="Run end-to-end validation workflow on sample data (repo checkout)")
+    p_val.add_argument("--skip-examples", action="store_true", help="Skip running example scripts")
+    p_val.add_argument("--skip-tests", action="store_true", help="Skip running unit tests")
     return parser
 
 
@@ -273,6 +308,36 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(payload, ensure_ascii=False))
         return 0
 
+    if args.command == "graph-stats":
+        from agent_adaptives.knowledge import CodeKnowledgeGraph
+
+        graph = CodeKnowledgeGraph.load(args.graph)
+        stats = graph.stats()
+        if args.json:
+            print(json.dumps(stats, indent=2, ensure_ascii=False))
+        else:
+            print(f"root={stats.get('root')}")
+            print(f"nodes={stats.get('nodes')} edges={stats.get('edges')}")
+            print(f"node_kinds={json.dumps(stats.get('node_kinds', {}), ensure_ascii=False)}")
+            print(f"edge_kinds={json.dumps(stats.get('edge_kinds', {}), ensure_ascii=False)}")
+            print(f"avg_out_degree={stats.get('avg_out_degree')}")
+        return 0
+
+    if args.command == "graph-update":
+        from agent_adaptives.knowledge import CodeKnowledgeGraph, measure_update_cost
+
+        graph = CodeKnowledgeGraph.load(args.graph)
+        root = args.root or graph.root or "."
+        cost = measure_update_cost(graph, args.file, root=root)
+        out = Path(args.out) if args.out else Path(args.graph)
+        graph.save(out)
+        cost["output"] = str(out)
+        if args.json:
+            print(json.dumps(cost, indent=2, ensure_ascii=False))
+        else:
+            print(f"updated={cost['path']} removed_nodes={cost['removed_nodes']} nodes={cost['nodes']} edges={cost['edges']} output={out}")
+        return 0
+
     if args.command == "route":
         from agent_adaptives.model import ModelRouter
 
@@ -297,6 +362,90 @@ def main(argv: list[str] | None = None) -> int:
             print(f"reason={decision.reason}")
             if decision.matched_rule:
                 print(f"matched_rule={decision.matched_rule}")
+        return 0
+
+    if args.command == "model-generate":
+        from agent_adaptives.model import ModelRouter
+        from agent_adaptives.model.inference import (
+            EchoModelRunner,
+            HFTextGenerationRunner,
+            TemplateModelRunner,
+            compare_base_and_adapter,
+        )
+
+        try:
+            from agent_adaptives.common.config import Settings
+            settings = Settings()
+        except Exception:
+            settings = None
+
+        base_model = args.base_model or getattr(settings, "base_model", None)
+        adapter_model = args.adapter_model or getattr(settings, "adapter_model", None)
+
+        if args.backend == "hf":
+            if not base_model:
+                print("HF backend requires --base-model or AGENT_ADAPTIVES_BASE_MODEL.")
+                return 2
+            try:
+                base_runner = HFTextGenerationRunner(model_name=base_model)
+                adapter_runner = HFTextGenerationRunner(
+                    model_name=base_model,
+                    adapter_name=adapter_model,
+                    load_in_4bit=bool(args.load_in_4bit),
+                ) if adapter_model else HFTextGenerationRunner(model_name=base_model, load_in_4bit=bool(args.load_in_4bit))
+            except Exception as e:
+                print(f"Failed to initialize HF backend: {e}")
+                return 2
+            gen_kwargs = {"max_new_tokens": args.max_new_tokens}
+        else:
+            bname = base_model or "echo-base"
+            aname = adapter_model or "polite-adapter"
+            base_runner = TemplateModelRunner(model_name=bname, transform=lambda s: f"Answer: {s}")
+            adapter_runner = TemplateModelRunner(
+                model_name=bname,
+                adapter_name=aname,
+                transform=lambda s: f"Answer: Of course! I'd be happy to help. {s} Thank you for asking.",
+            )
+            gen_kwargs = {}
+
+        router = ModelRouter()
+        mode = args.mode
+        out = {}
+        if mode == "compare":
+            cmp = compare_base_and_adapter(args.prompt, base_runner=base_runner, adapter_runner=adapter_runner)
+            out = {
+                "mode": "compare",
+                "base": {"text": cmp["base"].text, "model": cmp["base"].model, "adapter": cmp["base"].adapter, "backend": cmp["base"].backend},
+                "adapter": {"text": cmp["adapter"].text, "model": cmp["adapter"].model, "adapter": cmp["adapter"].adapter, "backend": cmp["adapter"].backend},
+            }
+        else:
+            if mode == "route":
+                decision = router.route(args.prompt)
+                target = decision.target
+                out["decision"] = {"target": decision.target, "reason": decision.reason, "matched_rule": decision.matched_rule}
+            else:
+                target = mode
+            runner = adapter_runner if target == "adapter" else base_runner
+            res = runner.generate(args.prompt, **gen_kwargs)
+            out.update({
+                "mode": mode,
+                "target": target,
+                "text": res.text,
+                "model": res.model,
+                "adapter": res.adapter,
+                "backend": res.backend,
+            })
+
+        if args.json:
+            print(json.dumps(out, indent=2, ensure_ascii=False, default=str))
+        else:
+            if out.get("mode") == "compare":
+                print("BASE:", out["base"]["text"])
+                print("ADAPTER:", out["adapter"]["text"])
+            else:
+                if "decision" in out:
+                    print(f"route={out['decision']['target']} reason={out['decision']['reason']}")
+                print(out.get("text", ""))
         return 0
 
     if args.command == "graph-benchmark":
@@ -359,8 +508,70 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{item['name']}\tv{item.get('version')}\t{item.get('path')}")
         return 0
 
+    if args.command == "trace-stats":
+        from agent_adaptives.behavior import load_traces, summarize_traces
+
+        traces = load_traces(args.traces)
+        summary = summarize_traces(traces)
+        if args.json:
+            print(json.dumps(summary, indent=2, ensure_ascii=False))
+        else:
+            print(f"total={summary['total']} successes={summary['successes']} failures={summary['failures']} success_rate={summary['success_rate']:.3f}")
+        return 0
+
+    if args.command == "model-analyze":
+        from agent_adaptives.model.analysis import (
+            compare_model_sizes,
+            load_training_stats,
+            quantization_summary,
+            summarize_training_stats,
+        )
+
+        result = {}
+        if args.stats:
+            stats = load_training_stats(args.stats)
+            result["training"] = summarize_training_stats(stats)
+        if args.quantization:
+            qmeta = load_training_stats(args.quantization)
+            if isinstance(qmeta, dict):
+                result["quantization"] = quantization_summary(qmeta)
+            else:
+                result["quantization"] = qmeta
+
+        def _size_arg(val):
+            if val is None:
+                return None
+            p = Path(str(val))
+            if p.exists():
+                obj = load_training_stats(p)
+                return obj if isinstance(obj, dict) else {"value": obj}
+            try:
+                return float(val) if "." in str(val) else int(val)
+            except Exception:
+                return val
+
+        base = _size_arg(getattr(args, "base_size", None))
+        adapter = _size_arg(getattr(args, "adapter_size", None))
+        if base is not None or adapter is not None:
+            result["size_comparison"] = compare_model_sizes(base if base is not None else {}, adapter if adapter is not None else {})
+
+        if not result:
+            print("Provide at least one of --stats, --quantization, --base-size, --adapter-size.")
+            return 2
+
+        if args.json:
+            print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
+        else:
+            if "training" in result:
+                print("training:", json.dumps(result["training"], ensure_ascii=False, default=str))
+            if "quantization" in result:
+                print("quantization:", json.dumps(result["quantization"], ensure_ascii=False, default=str))
+            if "size_comparison" in result:
+                print("size_comparison:", json.dumps(result["size_comparison"], ensure_ascii=False, default=str))
+        return 0
+
     if args.command == "validate":
-        return run_validation()
+        return run_validation(skip_examples=args.skip_examples, skip_tests=args.skip_tests)
 
     print(f"Command '{args.command}' is scaffolded but not implemented yet.")
     return 2
@@ -376,6 +587,14 @@ def main_review(argv: list[str] | None = None) -> int:
 
 def main_graph_build(argv: list[str] | None = None) -> int:
     return main(["graph-build", *(argv or sys.argv[1:])])
+
+
+def main_graph_stats(argv: list[str] | None = None) -> int:
+    return main(["graph-stats", *(argv or sys.argv[1:])])
+
+
+def main_graph_update(argv: list[str] | None = None) -> int:
+    return main(["graph-update", *(argv or sys.argv[1:])])
 
 
 def main_graph_query(argv: list[str] | None = None) -> int:
@@ -398,7 +617,25 @@ def main_skills(argv: list[str] | None = None) -> int:
     return main(["skills", *(argv or sys.argv[1:])])
 
 
-def run_validation(*, root: str | Path | None = None, python: str | None = None) -> int:
+def main_trace_stats(argv: list[str] | None = None) -> int:
+    return main(["trace-stats", *(argv or sys.argv[1:])])
+
+
+def main_model_analyze(argv: list[str] | None = None) -> int:
+    return main(["model-analyze", *(argv or sys.argv[1:])])
+
+
+def main_model_generate(argv: list[str] | None = None) -> int:
+    return main(["model-generate", *(argv or sys.argv[1:])])
+
+
+def run_validation(
+    *,
+    root: str | Path | None = None,
+    python: str | None = None,
+    skip_examples: bool = False,
+    skip_tests: bool = False,
+) -> int:
     """Run end-to-end validation on sample repo data (expects repo layout)."""
     import os
     import subprocess
@@ -427,11 +664,30 @@ def run_validation(*, root: str | Path | None = None, python: str | None = None)
             bench_cmd += ["--queries", str(qpath)]
         _run(bench_cmd)
         _run([py, "scripts/route_query.py", "--query", "Could you please rewrite this politely?", "--json"])
+        gen_script = root_path / "scripts/generate_model.py"
+        if gen_script.exists():
+            _run([py, str(gen_script), "--prompt", "Could you please rewrite this politely?", "--mode", "route", "--json"])
+        analyze_script = root_path / "scripts/analyze_model.py"
+        if analyze_script.exists() and (root_path / "data/model/training_stats.json").exists():
+            _run([py, str(analyze_script), "--stats", "data/model/training_stats.json", "--quantization", "data/model/quantization.json", "--json"])
+        trace_stats_script = root_path / "scripts/trace_stats.py"
+        if trace_stats_script.exists():
+            _run([py, str(trace_stats_script), "--traces", "data/traces/sample_traces.jsonl", "--json"])
+        graph_stats_script = root_path / "scripts/graph_stats.py"
+        if graph_stats_script.exists():
+            _run([py, str(graph_stats_script), "--graph", str(tdir / "graph.json"), "--json"])
+        update_graph_script = root_path / "scripts/update_graph.py"
+        if update_graph_script.exists():
+            _run([py, str(update_graph_script), "--graph", str(tdir / "graph.json"), "--file", "client.py", "--root", "data/codebases/sample_repo", "--json"])
+        list_skills_script = root_path / "scripts/list_skills.py"
+        if list_skills_script.exists():
+            _run([py, str(list_skills_script), "--skills-dir", str(tdir / "skills"), "--json"])
 
     # Examples (produce promoted skills/demo outputs)
-    _run([py, "examples/behavior_pipeline.py"])
-    _run([py, "examples/knowledge_graph_pipeline.py"])
-    _run([py, "examples/model_routing_demo.py"])
+    if not skip_examples:
+        _run([py, "examples/behavior_pipeline.py"])
+        _run([py, "examples/knowledge_graph_pipeline.py"])
+        _run([py, "examples/model_routing_demo.py"])
 
     # Reproducible benchmark/report artifact in repo
     report_path = root_path / "skills/reports/benchmark_sample_repo.json"
@@ -442,7 +698,8 @@ def run_validation(*, root: str | Path | None = None, python: str | None = None)
     _run(bench_repo)
 
     # Unit tests
-    _run([py, "-m", "unittest", "discover", "-s", "tests", "-p", "test*.py"])
+    if not skip_tests:
+        _run([py, "-m", "unittest", "discover", "-s", "tests", "-p", "test*.py"])
 
     print("\nVALIDATION_OK")
     print("Artifacts: skills/* (promoted skills), skills/reports/benchmark_sample_repo.json")

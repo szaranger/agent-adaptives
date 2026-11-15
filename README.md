@@ -25,7 +25,7 @@ Environment/config (see `.env.example`): `AGENT_ADAPTIVES_LLM_PROVIDER`, `AGENT_
 ## Layout
 
 - `src/agent_adaptives/` — library source (`common/`, `behavior/`, `knowledge/`, `model/`, `cli.py`)
-- `scripts/` — runnable CLIs (`induce_skills.py`, `build_graph.py`, `query_graph.py`, `route_query.py`)
+- `scripts/` — runnable CLIs (`induce_skills.py`, `review_skills.py`, `list_skills.py`, `build_graph.py`, `query_graph.py`, `benchmark_graph.py`, `route_query.py`, `analyze_model.py`, `generate_model.py`, `validate.py`)
 - `examples/` — end-to-end pipeline demos
 - `data/` — sample inputs/artifacts
   - `traces/sample_traces.jsonl` — example agent traces
@@ -45,24 +45,29 @@ Environment/config (see `.env.example`): `AGENT_ADAPTIVES_LLM_PROVIDER`, `AGENT_
 
 ## Workflows (run in order)
 
-1. **Behavior adaptation (induce → review → promote):**
+1. **Behavior adaptation (analyze → induce → review → promote):**
+   - `PYTHONPATH=src python3 scripts/trace_stats.py --traces data/traces/sample_traces.jsonl --json`
    - `PYTHONPATH=src python3 scripts/induce_skills.py --traces data/traces/sample_traces.jsonl --out /tmp/drafts.jsonl`
    - `PYTHONPATH=src python3 -m agent_adaptives.cli review --drafts /tmp/drafts.jsonl --skills-dir skills --auto-approve` (or `--interactive`)
    - Or run `PYTHONPATH=src python3 examples/behavior_pipeline.py` to produce promoted skills in `skills/`.
-2. **Knowledge adaptation (build → query/benchmark):**
+2. **Knowledge adaptation (build → query/stats/update/benchmark):**
    - `PYTHONPATH=src python3 scripts/build_graph.py --root data/codebases/sample_repo --out /tmp/graph.json`
    - `PYTHONPATH=src python3 scripts/query_graph.py --graph /tmp/graph.json --query "request retry timeout" --root data/codebases/sample_repo --top-k 5`
+   - `PYTHONPATH=src python3 scripts/graph_stats.py --graph /tmp/graph.json --json`
+   - `PYTHONPATH=src python3 scripts/update_graph.py --graph /tmp/graph.json --file data/codebases/sample_repo/client.py --json`
    - `PYTHONPATH=src python3 scripts/benchmark_graph.py --root data/codebases/sample_repo --queries data/queries/sample_benchmark_queries.json --out /tmp/benchmark.json`
    - Or run `PYTHONPATH=src python3 examples/knowledge_graph_pipeline.py` for build/query/benchmark/update demo.
-3. **Model adaptation (route + compare/analyze):**
+3. **Model adaptation (route + generate/compare/analyze):**
    - `PYTHONPATH=src python3 scripts/route_query.py --query "Could you please rewrite this politely?" --json`
+   - `PYTHONPATH=src python3 scripts/generate_model.py --prompt "Could you please rewrite this politely?" --mode route --json` (simulated by default; use `--backend hf --base-model ... [--adapter-model ...]` for real models)
+   - `PYTHONPATH=src python3 scripts/analyze_model.py --stats data/model/training_stats.json --quantization data/model/quantization.json --json`
    - Run `PYTHONPATH=src python3 examples/model_routing_demo.py` to demo base-vs-adapter routing/comparison and read sample training/quantization artifacts.
 
 ## CLI & scripts
 
-Unified CLI: `python -m agent_adaptives <info|induce|review|skills|graph-build|graph-query|graph-benchmark|route|validate> ...` (or `python -m agent_adaptives.cli ...`)  
-Scripts (repo-local, no install required): `scripts/induce_skills.py`, `scripts/review_skills.py`, `scripts/list_skills.py`, `scripts/build_graph.py`, `scripts/query_graph.py`, `scripts/benchmark_graph.py`, `scripts/route_query.py` (same args as corresponding subcommands), and `scripts/validate.py` for end-to-end validation/artifact generation.  
-Installed console entrypoints: `agent-adaptives`, `agent-adaptives-induce`, `agent-adaptives-review`, `agent-adaptives-skills`, `agent-adaptives-graph-build`, `agent-adaptives-graph-query`, `agent-adaptives-graph-benchmark`, `agent-adaptives-route`, `agent-adaptives-validate`.
+Unified CLI: `python -m agent_adaptives <info|induce|review|skills|trace-stats|graph-build|graph-query|graph-stats|graph-update|graph-benchmark|route|model-analyze|model-generate|validate> ...` (or `python -m agent_adaptives.cli ...`)  
+Scripts (repo-local, no install required): `scripts/induce_skills.py`, `scripts/review_skills.py`, `scripts/list_skills.py`, `scripts/trace_stats.py`, `scripts/build_graph.py`, `scripts/query_graph.py`, `scripts/graph_stats.py`, `scripts/update_graph.py`, `scripts/benchmark_graph.py`, `scripts/route_query.py`, `scripts/analyze_model.py`, `scripts/generate_model.py` (same args as corresponding subcommands), and `scripts/validate.py` for end-to-end validation/artifact generation.  
+Installed console entrypoints: `agent-adaptives`, `agent-adaptives-induce`, `agent-adaptives-review`, `agent-adaptives-skills`, `agent-adaptives-trace-stats`, `agent-adaptives-graph-build`, `agent-adaptives-graph-query`, `agent-adaptives-graph-stats`, `agent-adaptives-graph-update`, `agent-adaptives-graph-benchmark`, `agent-adaptives-route`, `agent-adaptives-model-analyze`, `agent-adaptives-model-generate`, `agent-adaptives-validate`.
 
 Examples: `python -m agent_adaptives skills --skills-dir skills` or `... skills --context` to inspect/render promoted Skill Box contents.
 
@@ -92,7 +97,7 @@ ruff format .
 pytest  # or: python -m unittest discover -s tests -p "test*.py"
 python -m compileall src examples tests scripts  # fallback/syntax check
 PYTHONPATH=src python3 scripts/validate.py        # end-to-end: scripts/examples/tests + artifacts
-# or: python -m agent_adaptives validate
+# or: python -m agent_adaptives validate [--skip-examples] [--skip-tests]
 ```
 
 Validation produces reproducible artifacts: promoted skills in `skills/` and benchmark/report outputs in `skills/reports/benchmark_sample_repo.json`. Generated versioned skill/report files are gitignored (keeps sample `.gitkeep` placeholders).
