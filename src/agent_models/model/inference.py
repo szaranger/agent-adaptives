@@ -69,7 +69,7 @@ class TemplateModelRunner(EchoModelRunner):
 class HFTextGenerationRunner:
     """Lazy Hugging Face/PEFT text-generation runner.
 
-    Requires optional deps from `agent-adaptives[hf]` for real model loading.
+    Requires optional deps from `agent-models[hf]` for real model loading.
     """
 
     def __init__(
@@ -101,7 +101,7 @@ class HFTextGenerationRunner:
         except Exception as e:  # pragma: no cover - depends on optional deps
             raise ImportError(
                 "HFTextGenerationRunner requires transformers (and related deps). "
-                "Install with `pip install agent-adaptives[hf]`."
+                "Install with `pip install agent-models[hf]`."
             ) from e
 
         model_kwargs: dict[str, Any] = {
@@ -120,7 +120,7 @@ class HFTextGenerationRunner:
             try:
                 from peft import PeftModel  # type: ignore
             except Exception as e:  # pragma: no cover
-                raise ImportError("Adapter loading requires peft. Install with `pip install agent-adaptives[hf]`.") from e
+                raise ImportError("Adapter loading requires peft. Install with `pip install agent-models[hf]`.") from e
             model = PeftModel.from_pretrained(model, self.adapter_name)
 
         self._tokenizer = tokenizer

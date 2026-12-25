@@ -1,7 +1,7 @@
 import unittest
 
-from agent_adaptives.behavior.review import ReviewDecision, review_skill
-from agent_adaptives.common.schemas import SkillDraft
+from agent_models.behavior.review import ReviewDecision, review_skill
+from agent_models.common.schemas import SkillDraft
 
 
 class TestBehaviorScaffold(unittest.TestCase):

@@ -1,4 +1,4 @@
-# agent-adaptives
+# agent-models
 
 Python library for building adaptive AI agents across three layers:
 
@@ -18,13 +18,13 @@ pip install -e ".[graph]"       # graph utilities (networkx, optional)
 pip install -e ".[hf]"          # transformers/peft/torch/accelerate for real model inference
 ```
 
-Environment/config (see `.env.example`): `AGENT_ADAPTIVES_LLM_PROVIDER`, `AGENT_ADAPTIVES_LLM_MODEL`,
-`OPENAI_API_KEY`/`HF_TOKEN`, `AGENT_ADAPTIVES_BASE_MODEL`, `AGENT_ADAPTIVES_ADAPTER_MODEL`,
-`AGENT_ADAPTIVES_DATA_DIR`, `AGENT_ADAPTIVES_SKILLS_DIR`.
+Environment/config (see `.env.example`): `AGENT_MODELS_LLM_PROVIDER`, `AGENT_MODELS_LLM_MODEL`,
+`OPENAI_API_KEY`/`HF_TOKEN`, `AGENT_MODELS_BASE_MODEL`, `AGENT_MODELS_ADAPTER_MODEL`,
+`AGENT_MODELS_DATA_DIR`, `AGENT_MODELS_SKILLS_DIR`.
 
 ## Layout
 
-- `src/agent_adaptives/` — library source (`common/`, `behavior/`, `knowledge/`, `model/`, `cli.py`)
+- `src/agent_models/` — library source (`common/`, `behavior/`, `knowledge/`, `model/`, `cli.py`)
 - `scripts/` — runnable CLIs (`induce_skills.py`, `review_skills.py`, `list_skills.py`, `build_graph.py`, `query_graph.py`, `benchmark_graph.py`, `route_query.py`, `analyze_model.py`, `generate_model.py`, `validate.py`)
 - `examples/` — end-to-end pipeline demos
 - `data/` — sample inputs/artifacts
@@ -48,7 +48,7 @@ Environment/config (see `.env.example`): `AGENT_ADAPTIVES_LLM_PROVIDER`, `AGENT_
 1. **Behavior adaptation (analyze → induce → review → promote):**
    - `PYTHONPATH=src python3 scripts/trace_stats.py --traces data/traces/sample_traces.jsonl --json`
    - `PYTHONPATH=src python3 scripts/induce_skills.py --traces data/traces/sample_traces.jsonl --out /tmp/drafts.jsonl`
-   - `PYTHONPATH=src python3 -m agent_adaptives.cli review --drafts /tmp/drafts.jsonl --skills-dir skills --auto-approve` (or `--interactive`)
+   - `PYTHONPATH=src python3 -m agent_models.cli review --drafts /tmp/drafts.jsonl --skills-dir skills --auto-approve` (or `--interactive`)
    - Or run `PYTHONPATH=src python3 examples/behavior_pipeline.py` to produce promoted skills in `skills/`.
 2. **Knowledge adaptation (build → query/stats/update/benchmark):**
    - `PYTHONPATH=src python3 scripts/build_graph.py --root data/codebases/sample_repo --out /tmp/graph.json`
@@ -65,24 +65,24 @@ Environment/config (see `.env.example`): `AGENT_ADAPTIVES_LLM_PROVIDER`, `AGENT_
 
 ## CLI & scripts
 
-Unified CLI: `python -m agent_adaptives <info|induce|review|skills|trace-stats|graph-build|graph-query|graph-stats|graph-update|graph-benchmark|route|model-analyze|model-generate|validate> ...` (or `python -m agent_adaptives.cli ...`)  
+Unified CLI: `python -m agent_models <info|induce|review|skills|trace-stats|graph-build|graph-query|graph-stats|graph-update|graph-benchmark|route|model-analyze|model-generate|validate> ...` (or `python -m agent_models.cli ...`)  
 Scripts (repo-local, no install required): `scripts/induce_skills.py`, `scripts/review_skills.py`, `scripts/list_skills.py`, `scripts/trace_stats.py`, `scripts/build_graph.py`, `scripts/query_graph.py`, `scripts/graph_stats.py`, `scripts/update_graph.py`, `scripts/benchmark_graph.py`, `scripts/route_query.py`, `scripts/analyze_model.py`, `scripts/generate_model.py` (same args as corresponding subcommands), and `scripts/validate.py` for end-to-end validation/artifact generation.  
-Installed console entrypoints: `agent-adaptives`, `agent-adaptives-induce`, `agent-adaptives-review`, `agent-adaptives-skills`, `agent-adaptives-trace-stats`, `agent-adaptives-graph-build`, `agent-adaptives-graph-query`, `agent-adaptives-graph-stats`, `agent-adaptives-graph-update`, `agent-adaptives-graph-benchmark`, `agent-adaptives-route`, `agent-adaptives-model-analyze`, `agent-adaptives-model-generate`, `agent-adaptives-validate`.
+Installed console entrypoints: `agent-models`, `agent-models-induce`, `agent-models-review`, `agent-models-skills`, `agent-models-trace-stats`, `agent-models-graph-build`, `agent-models-graph-query`, `agent-models-graph-stats`, `agent-models-graph-update`, `agent-models-graph-benchmark`, `agent-models-route`, `agent-models-model-analyze`, `agent-models-model-generate`, `agent-models-validate`.
 
-Examples: `python -m agent_adaptives skills --skills-dir skills` or `... skills --context` to inspect/render promoted Skill Box contents.
+Examples: `python -m agent_models skills --skills-dir skills` or `... skills --context` to inspect/render promoted Skill Box contents.
 
 ## Swapping LLMs and models
 
-- **Skill induction LLM:** implement/provide an `LLMClient` (see `src/agent_adaptives/common/llm.py`) and pass to `SkillInducer(llm=...)`; configure provider/model via env (`AGENT_ADAPTIVES_LLM_PROVIDER`, `AGENT_ADAPTIVES_LLM_MODEL`, API keys) or `Settings`. CLI `induce --use-llm` will attempt to use configured provider (OpenAI when installed/configured, or `echo`) with graceful fallback to heuristic induction.
+- **Skill induction LLM:** implement/provide an `LLMClient` (see `src/agent_models/common/llm.py`) and pass to `SkillInducer(llm=...)`; configure provider/model via env (`AGENT_MODELS_LLM_PROVIDER`, `AGENT_MODELS_LLM_MODEL`, API keys) or `Settings`. CLI `induce --use-llm` will attempt to use configured provider (OpenAI when installed/configured, or `echo`) with graceful fallback to heuristic induction.
 - **Inference models/adapters:** use `HFTextGenerationRunner(model_name, adapter_name=..., load_in_4bit=...)` for real HF/PEFT base+LoRA (install `[hf]`), or custom runners implementing `.generate(prompt)` / `TextGenerator`; defaults/fallbacks are dependency-free echo/template runners for demos/tests.
 - **Routing:** customize `ModelRouter` rules/targets to map query classes (e.g. polite/tone, domain tasks) to base vs specific adapters.
 
 ## Library quick start
 
 ```python
-from agent_adaptives.common.config import Settings
-from agent_adaptives.common.schemas import Trace
-from agent_adaptives.model import ModelRouter
+from agent_models.common.config import Settings
+from agent_models.common.schemas import Trace
+from agent_models.model import ModelRouter
 
 settings = Settings()
 trace = Trace(id="t1", events=[])
@@ -97,14 +97,14 @@ ruff format .
 pytest  # or: python -m unittest discover -s tests -p "test*.py"
 python -m compileall src examples tests scripts  # fallback/syntax check
 PYTHONPATH=src python3 scripts/validate.py        # end-to-end: scripts/examples/tests + artifacts
-# or: python -m agent_adaptives validate [--skip-examples] [--skip-tests]
+# or: python -m agent_models validate [--skip-examples] [--skip-tests]
 ```
 
 Validation produces reproducible artifacts: promoted skills in `skills/` and benchmark/report outputs in `skills/reports/benchmark_sample_repo.json`. Generated versioned skill/report files are gitignored (keeps sample `.gitkeep` placeholders).
 
 ## Release
 
-- Version: `src/agent_adaptives/__init__.py` (`__version__`) and `pyproject.toml`.
+- Version: `src/agent_models/__init__.py` (`__version__`) and `pyproject.toml`.
 - Docs: update `CHANGELOG.md` and `README.md` for user-facing changes.
 - Checks: run tests/compile/validation (see above). Build with `python -m build` (if installed). CI: `.github/workflows/ci.yml`.
 - Package metadata includes `py.typed` and sdist sources/scripts/examples/tests/data.

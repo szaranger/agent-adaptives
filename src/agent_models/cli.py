@@ -1,4 +1,4 @@
-"""Command-line interface for agent-adaptives."""
+"""Command-line interface for agent-models."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 def build_parser() -> argparse.ArgumentParser:
     from . import __version__
 
-    parser = argparse.ArgumentParser(prog="agent-adaptives", description="Adaptive AI agents toolkit")
+    parser = argparse.ArgumentParser(prog="agent-models", description="Adaptive AI agents toolkit")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command")
 
@@ -102,7 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
 def _build_llm_client_from_settings():
     """Best-effort LLM client from settings; returns None if unavailable."""
     try:
-        from agent_adaptives.common.config import Settings
+        from agent_models.common.config import Settings
     except Exception:
         return None
     try:
@@ -113,7 +113,7 @@ def _build_llm_client_from_settings():
     provider = (getattr(settings, "llm_provider", None) or "openai").lower()
     model = getattr(settings, "llm_model", None) or "gpt-4o-mini"
     if provider == "echo":
-        from agent_adaptives.common.llm import EchoLLMClient
+        from agent_models.common.llm import EchoLLMClient
 
         client = EchoLLMClient()
         client.model = model
@@ -129,7 +129,7 @@ def _build_llm_client_from_settings():
         except Exception:
             return None
 
-        from agent_adaptives.common.llm import LLMResponse
+        from agent_models.common.llm import LLMResponse
 
         class _OpenAIChatClient:
             def __init__(self, c, m):
@@ -154,7 +154,7 @@ def _build_llm_client_from_settings():
 
 
 def _load_drafts(path: str | Path):
-    from agent_adaptives.common.schemas import SkillDraft
+    from agent_models.common.schemas import SkillDraft
 
     p = Path(path)
     items = []
@@ -233,15 +233,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in {None, "info"}:
         from . import __version__
 
-        print(f"agent-adaptives v{__version__}")
+        print(f"agent-models v{__version__}")
         print("Layers available: behavior (trace->skill induction/review/skill box), "
               "knowledge (code graph + anchor/PageRank retrieval + baselines), "
               "model (inference/routing/analysis)")
         return 0
 
     if args.command == "induce":
-        from agent_adaptives.behavior.induction import SkillInducer
-        from agent_adaptives.behavior.traces import load_traces
+        from agent_models.behavior.induction import SkillInducer
+        from agent_models.behavior.traces import load_traces
 
         traces = load_traces(args.traces)
         llm = None
@@ -256,8 +256,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "review":
-        from agent_adaptives.behavior.review import auto_review, interactive_review, review_skill
-        from agent_adaptives.behavior.skill_box import SkillBox
+        from agent_models.behavior.review import auto_review, interactive_review, review_skill
+        from agent_models.behavior.skill_box import SkillBox
 
         drafts = _load_drafts(args.drafts)
         box = SkillBox(args.skills_dir)
@@ -284,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "graph-build":
-        from agent_adaptives.knowledge import CodeKnowledgeGraph
+        from agent_models.knowledge import CodeKnowledgeGraph
 
         exts = set(args.ext) if args.ext else None
         graph = CodeKnowledgeGraph.build(args.root, extensions=exts)
@@ -293,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "graph-query":
-        from agent_adaptives.knowledge import CodeKnowledgeGraph, regex_search, retrieve, text_search
+        from agent_models.knowledge import CodeKnowledgeGraph, regex_search, retrieve, text_search
 
         graph = CodeKnowledgeGraph.load(args.graph)
         root = args.root or graph.root or "."
@@ -309,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "graph-stats":
-        from agent_adaptives.knowledge import CodeKnowledgeGraph
+        from agent_models.knowledge import CodeKnowledgeGraph
 
         graph = CodeKnowledgeGraph.load(args.graph)
         stats = graph.stats()
@@ -324,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "graph-update":
-        from agent_adaptives.knowledge import CodeKnowledgeGraph, measure_update_cost
+        from agent_models.knowledge import CodeKnowledgeGraph, measure_update_cost
 
         graph = CodeKnowledgeGraph.load(args.graph)
         root = args.root or graph.root or "."
@@ -339,7 +339,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "route":
-        from agent_adaptives.model import ModelRouter
+        from agent_models.model import ModelRouter
 
         default_target = args.adapter_label if args.default_target == "adapter" else args.base_label
         router = ModelRouter(
@@ -365,8 +365,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "model-generate":
-        from agent_adaptives.model import ModelRouter
-        from agent_adaptives.model.inference import (
+        from agent_models.model import ModelRouter
+        from agent_models.model.inference import (
             EchoModelRunner,
             HFTextGenerationRunner,
             TemplateModelRunner,
@@ -374,7 +374,7 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         try:
-            from agent_adaptives.common.config import Settings
+            from agent_models.common.config import Settings
             settings = Settings()
         except Exception:
             settings = None
@@ -384,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.backend == "hf":
             if not base_model:
-                print("HF backend requires --base-model or AGENT_ADAPTIVES_BASE_MODEL.")
+                print("HF backend requires --base-model or AGENT_MODELS_BASE_MODEL.")
                 return 2
             try:
                 base_runner = HFTextGenerationRunner(model_name=base_model)
@@ -449,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "graph-benchmark":
-        from agent_adaptives.knowledge import CodeKnowledgeGraph, benchmark_retrieval
+        from agent_models.knowledge import CodeKnowledgeGraph, benchmark_retrieval
 
         exts = set(args.ext) if getattr(args, "ext", None) else None
         graph = CodeKnowledgeGraph.build(args.root, extensions=exts)
@@ -464,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "skills":
-        from agent_adaptives.behavior.skill_box import SkillBox
+        from agent_models.behavior.skill_box import SkillBox
 
         box = SkillBox(args.skills_dir)
         names = args.name if args.name else None
@@ -509,7 +509,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "trace-stats":
-        from agent_adaptives.behavior import load_traces, summarize_traces
+        from agent_models.behavior import load_traces, summarize_traces
 
         traces = load_traces(args.traces)
         summary = summarize_traces(traces)
@@ -520,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "model-analyze":
-        from agent_adaptives.model.analysis import (
+        from agent_models.model.analysis import (
             compare_model_sizes,
             load_training_stats,
             quantization_summary,
@@ -655,7 +655,7 @@ def run_validation(
     with tempfile.TemporaryDirectory() as td:
         tdir = Path(td)
         _run([py, "scripts/induce_skills.py", "--traces", "data/traces/sample_traces.jsonl", "--out", str(tdir / "drafts.jsonl")])
-        _run([py, "-m", "agent_adaptives.cli", "review", "--drafts", str(tdir / "drafts.jsonl"), "--skills-dir", str(tdir / "skills"), "--auto-approve"])
+        _run([py, "-m", "agent_models.cli", "review", "--drafts", str(tdir / "drafts.jsonl"), "--skills-dir", str(tdir / "skills"), "--auto-approve"])
         _run([py, "scripts/build_graph.py", "--root", "data/codebases/sample_repo", "--out", str(tdir / "graph.json")])
         _run([py, "scripts/query_graph.py", "--graph", str(tdir / "graph.json"), "--query", "request retry timeout", "--root", "data/codebases/sample_repo", "--top-k", "3"])
         qpath = root_path / "data/queries/sample_benchmark_queries.json"

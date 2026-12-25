@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_adaptives.behavior import SkillBox, SkillInducer, load_traces, review_skill
-from agent_adaptives.behavior.review import ReviewDecision
-from agent_adaptives.common.schemas import SkillDraft, Trace, TraceEvent
+from agent_models.behavior import SkillBox, SkillInducer, load_traces, review_skill
+from agent_models.behavior.review import ReviewDecision
+from agent_models.common.schemas import SkillDraft, Trace, TraceEvent
 
 
 class TestBehaviorParsersAndPromotion(unittest.TestCase):

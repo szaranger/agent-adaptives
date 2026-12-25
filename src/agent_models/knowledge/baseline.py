@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Iterable
 
-from agent_adaptives.common.schemas import RetrievalResult
+from agent_models.common.schemas import RetrievalResult
 from .extract import _DEFAULT_IGNORES, _read_text
 
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+")

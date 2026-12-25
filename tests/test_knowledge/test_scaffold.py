@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_adaptives.common.schemas import GraphEdge, GraphNode
-from agent_adaptives.knowledge import (
+from agent_models.common.schemas import GraphEdge, GraphNode
+from agent_models.knowledge import (
     CodeKnowledgeGraph,
     benchmark_retrieval,
     measure_update_cost,

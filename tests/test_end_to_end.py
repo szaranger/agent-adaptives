@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_adaptives.behavior import SkillBox, SkillInducer, auto_review, load_traces, review_skill
-from agent_adaptives.knowledge import CodeKnowledgeGraph, retrieve
-from agent_adaptives.model import ModelRouter
+from agent_models.behavior import SkillBox, SkillInducer, auto_review, load_traces, review_skill
+from agent_models.knowledge import CodeKnowledgeGraph, retrieve
+from agent_models.model import ModelRouter
 
 
 class TestEndToEnd(unittest.TestCase):

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agent_adaptives.behavior import SkillBox, SkillInducer, auto_review, evaluate_skill_effect, review_skill
-from agent_adaptives.behavior.traces import load_traces
-from agent_adaptives.common.config import Settings
+from agent_models.behavior import SkillBox, SkillInducer, auto_review, evaluate_skill_effect, review_skill
+from agent_models.behavior.traces import load_traces
+from agent_models.common.config import Settings
 
 
 def main() -> None:

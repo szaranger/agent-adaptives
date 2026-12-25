@@ -6,7 +6,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from agent_adaptives.common.schemas import Skill, Trace
+from agent_models.common.schemas import Skill, Trace
 from .traces import trace_has_failures
 
 

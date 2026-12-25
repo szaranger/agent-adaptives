@@ -8,7 +8,7 @@ import re
 from collections import Counter
 from typing import Iterable
 
-from agent_adaptives.common.schemas import RetrievalResult
+from agent_models.common.schemas import RetrievalResult
 from .graph import CodeKnowledgeGraph
 
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+")

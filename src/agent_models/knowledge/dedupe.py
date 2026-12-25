@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Iterable
 
-from agent_adaptives.common.schemas import GraphEdge, GraphNode
+from agent_models.common.schemas import GraphEdge, GraphNode
 
 
 def _node_key(node: GraphNode) -> tuple[str, str, str | None, str]:

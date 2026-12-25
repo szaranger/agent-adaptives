@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agent-adaptives"
+name = "agent-models"
 version = "0.1.12"
 description = "Library for behavior, knowledge, and model adaptation in AI agents."
 readme = "README.md"
@@ -21,26 +21,26 @@ graph = ["networkx>=3.3"]
 dev = ["pytest>=8.2", "ruff>=0.5"]
 
 [project.scripts]
-agent-adaptives = "agent_adaptives.cli:main"
-agent-adaptives-induce = "agent_adaptives.cli:main_induce"
-agent-adaptives-review = "agent_adaptives.cli:main_review"
-agent-adaptives-graph-build = "agent_adaptives.cli:main_graph_build"
-agent-adaptives-graph-query = "agent_adaptives.cli:main_graph_query"
-agent-adaptives-graph-benchmark = "agent_adaptives.cli:main_graph_benchmark"
-agent-adaptives-graph-stats = "agent_adaptives.cli:main_graph_stats"
-agent-adaptives-graph-update = "agent_adaptives.cli:main_graph_update"
-agent-adaptives-route = "agent_adaptives.cli:main_route"
-agent-adaptives-skills = "agent_adaptives.cli:main_skills"
-agent-adaptives-trace-stats = "agent_adaptives.cli:main_trace_stats"
-agent-adaptives-model-analyze = "agent_adaptives.cli:main_model_analyze"
-agent-adaptives-model-generate = "agent_adaptives.cli:main_model_generate"
-agent-adaptives-validate = "agent_adaptives.cli:main_validate"
+agent-models = "agent_models.cli:main"
+agent-models-induce = "agent_models.cli:main_induce"
+agent-models-review = "agent_models.cli:main_review"
+agent-models-graph-build = "agent_models.cli:main_graph_build"
+agent-models-graph-query = "agent_models.cli:main_graph_query"
+agent-models-graph-benchmark = "agent_models.cli:main_graph_benchmark"
+agent-models-graph-stats = "agent_models.cli:main_graph_stats"
+agent-models-graph-update = "agent_models.cli:main_graph_update"
+agent-models-route = "agent_models.cli:main_route"
+agent-models-skills = "agent_models.cli:main_skills"
+agent-models-trace-stats = "agent_models.cli:main_trace_stats"
+agent-models-model-analyze = "agent_models.cli:main_model_analyze"
+agent-models-model-generate = "agent_models.cli:main_model_generate"
+agent-models-validate = "agent_models.cli:main_validate"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agent_adaptives"]
+packages = ["src/agent_models"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/agent_adaptives/py.typed" = "agent_adaptives/py.typed"
+"src/agent_models/py.typed" = "agent_models/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/scripts", "/examples", "/tests", "/data", "/README.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/pyproject.toml", "/.env.example"]

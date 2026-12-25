@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_adaptives.knowledge import CodeKnowledgeGraph, benchmark_retrieval, regex_search, retrieve, text_search
-from agent_adaptives.knowledge.extract import ExtractionResult, extract_from_file, extract_symbols
+from agent_models.knowledge import CodeKnowledgeGraph, benchmark_retrieval, regex_search, retrieve, text_search
+from agent_models.knowledge.extract import ExtractionResult, extract_from_file, extract_symbols
 
 
 def _write_sample_repo(root: Path) -> None:

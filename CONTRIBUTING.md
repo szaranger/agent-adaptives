@@ -20,7 +20,7 @@ PYTHONPATH=src python3 scripts/validate.py
 
 ## Guidelines
 
-- Keep core logic in `src/agent_adaptives/`; examples/scripts should stay thin wrappers.
+- Keep core logic in `src/agent_models/`; examples/scripts should stay thin wrappers.
 - Add or update tests for behavior, knowledge, and model changes.
 - Prefer dependency-light defaults; gate heavy ML/provider deps behind optional extras (`[llm]`, `[graph]`, `[hf]`).
 - Do not commit secrets or large model weights; use `.env`/env vars and external artifacts.

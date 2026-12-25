@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
-from agent_adaptives.common.schemas import GraphEdge, GraphNode
+from agent_models.common.schemas import GraphEdge, GraphNode
 
 _DEFAULT_IGNORES = {
     ".git",

@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from agent_adaptives.cli import main
+from agent_models.cli import main
 
 
 class TestTraceStats(unittest.TestCase):

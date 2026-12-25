@@ -8,8 +8,8 @@ from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
-from agent_adaptives.common.llm import LLMClient
-from agent_adaptives.common.schemas import SkillDraft, Trace, TraceEvent
+from agent_models.common.llm import LLMClient
+from agent_models.common.schemas import SkillDraft, Trace, TraceEvent
 
 
 def _slugify(text: str) -> str:

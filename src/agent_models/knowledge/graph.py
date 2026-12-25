@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
 
-from agent_adaptives.common.schemas import GraphEdge, GraphNode
+from agent_models.common.schemas import GraphEdge, GraphNode
 from .dedupe import canonicalize_graph
 from .extract import ExtractionResult, extract_symbols
 

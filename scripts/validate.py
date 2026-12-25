@@ -9,13 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from agent_adaptives.cli import run_validation
+from agent_models.cli import run_validation
 
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
-    p = argparse.ArgumentParser(description="End-to-end validation for agent-adaptives")
+    p = argparse.ArgumentParser(description="End-to-end validation for agent-models")
     p.add_argument("--skip-examples", action="store_true", help="Skip running example scripts")
     p.add_argument("--skip-tests", action="store_true", help="Skip running unit tests")
     args = p.parse_args(argv)

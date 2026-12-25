@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agent_adaptives.knowledge import CodeKnowledgeGraph, benchmark_retrieval, measure_update_cost, retrieve
+from agent_models.knowledge import CodeKnowledgeGraph, benchmark_retrieval, measure_update_cost, retrieve
 
 
 def main() -> None:

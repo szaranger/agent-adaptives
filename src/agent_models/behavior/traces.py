@@ -7,7 +7,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
-from agent_adaptives.common.schemas import Trace, TraceEvent
+from agent_models.common.schemas import Trace, TraceEvent
 
 
 def _coerce_event(data: Any) -> TraceEvent:

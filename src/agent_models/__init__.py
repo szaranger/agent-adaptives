@@ -1,4 +1,4 @@
-"""agent-adaptives: behavior, knowledge, and model adaptation primitives."""
+"""agent-models: behavior, knowledge, and model adaptation primitives."""
 
 from __future__ import annotations
 

@@ -40,7 +40,7 @@
 
 ## 0.1.3
 
-- Added `validate` CLI command and `agent-adaptives-validate` entrypoint; refactored `scripts/validate.py` to use shared `run_validation` workflow (uses sample benchmark queries when available).
+- Added `validate` CLI command and `agent-models-validate` entrypoint; refactored `scripts/validate.py` to use shared `run_validation` workflow (uses sample benchmark queries when available).
 
 ## 0.1.2
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from agent_adaptives.model import (
+from agent_models.model import (
     ModelRouter,
     TemplateModelRunner,
     compare_base_and_adapter,

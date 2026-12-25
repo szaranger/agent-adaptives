@@ -1,4 +1,4 @@
-"""Module entrypoint: `python -m agent_adaptives`."""
+"""Module entrypoint: `python -m agent_models`."""
 
 from .cli import main
 

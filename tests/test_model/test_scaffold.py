@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_adaptives.model import (
+from agent_models.model import (
     EchoModelRunner,
     ModelRouter,
     RouteRule,

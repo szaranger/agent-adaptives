@@ -1,6 +1,6 @@
 import unittest
 
-from agent_adaptives.model import EchoModelRunner, ModelRouter, RouteRule
+from agent_models.model import EchoModelRunner, ModelRouter, RouteRule
 
 
 class TestModelRouterRules(unittest.TestCase):

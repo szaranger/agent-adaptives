@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from agent_adaptives.common.schemas import Skill
+from agent_models.common.schemas import Skill
 
 try:
     import yaml  # type: ignore

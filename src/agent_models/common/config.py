@@ -1,4 +1,4 @@
-"""Runtime configuration for agent-adaptives."""
+"""Runtime configuration for agent-models."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ if _HAS_PYDANTIC_SETTINGS:
         """Library settings loaded from environment variables or `.env`."""
 
         model_config = SettingsConfigDict(
-            env_prefix="AGENT_ADAPTIVES_",
+            env_prefix="AGENT_MODELS_",
             env_file=".env",
             env_file_encoding="utf-8",
             extra="ignore",
@@ -56,7 +56,7 @@ else:
 
         def __init__(self, **overrides):
             def _get(name: str, default):
-                return os.getenv(f"AGENT_ADAPTIVES_{name}", default)
+                return os.getenv(f"AGENT_MODELS_{name}", default)
 
             self.llm_provider = overrides.get("llm_provider", _get("LLM_PROVIDER", "openai"))
             self.llm_model = overrides.get("llm_model", _get("LLM_MODEL", "gpt-4o-mini"))

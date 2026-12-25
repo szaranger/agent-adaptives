@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from difflib import unified_diff
 from typing import Any
 
-from agent_adaptives.common.schemas import Skill, SkillDraft
+from agent_models.common.schemas import Skill, SkillDraft
 
 
 @dataclass(slots=True)
