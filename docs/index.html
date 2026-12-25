@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agent-models — Adaptive AI agent toolkit</title>
+  <meta name="description" content="A Python library for building adaptive AI agents across behavior, knowledge, and model layers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F6F7F4;
+      --paper-warm: #F2F4F1;
+      --ink: #1A1E1C;
+      --ink-soft: #3B403D;
+      --moss: #355847;
+      --moss-light: #4E7A64;
+      --moss-pale: #E8EEEA;
+      --mist: #D8E0DA;
+      --mist-light: #E6EAE7;
+      --stone: #68716C;
+      --code-bg: #1E2421;
+      --code-ink: #E6EBE8;
+      --max: 1120px;
+      --serif: 'Newsreader', Georgia, serif;
+      --sans: 'IBM Plex Sans', -apple-system, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(53, 88, 71, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .page { position: relative; z-index: 1; }
+
+    a { color: var(--moss); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--ink); }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--moss-light);
+      outline-offset: 3px;
+    }
+    img, svg { display: block; }
+
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top bar */
+    .topbar {
+      padding: 22px 0 0;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--mist);
+    }
+    .wordmark {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wordmark-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--moss);
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wordmark-mark svg { width: 16px; height: 16px; }
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+    }
+    .topnav a {
+      color: var(--stone);
+      text-decoration: none;
+    }
+    .topnav a:hover { color: var(--ink); }
+    .nav-gh {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--mist);
+      border-radius: 6px;
+      color: var(--ink) !important;
+      background: rgba(255,255,255,0.5);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .nav-gh:hover {
+      background: #fff;
+      border-color: #BFCAC3;
+    }
+    .nav-gh svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--moss);
+      margin-bottom: 22px;
+      letter-spacing: 0.01em;
+    }
+    .eyebrow-line {
+      width: 28px;
+      height: 1px;
+      background: var(--moss-light);
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(40px, 5.4vw, 70px);
+      line-height: 1.04;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      margin: 0 0 24px;
+      max-width: 700px;
+      text-wrap: balance;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--moss);
+    }
+    .lede {
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--ink-soft);
+      max-width: 36em;
+      margin: 0 0 30px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 20px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      background: var(--moss);
+      color: #F6F8F6;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .btn-primary:hover { background: #2A4639; color: #fff; }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary svg { width: 16px; height: 16px; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 4px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      border-bottom: 1px solid var(--mist);
+    }
+    .btn-secondary:hover { border-color: var(--moss); color: var(--moss); }
+
+    /* Hero visual */
+    .hero-visual {
+      background: linear-gradient(180deg, #FBFCFA 0%, #F0F3F0 100%);
+      border: 1px solid var(--mist);
+      border-radius: 10px;
+      padding: 28px 24px 22px;
+      box-shadow: 0 8px 24px rgba(27, 30, 28, 0.04);
+    }
+    .visual-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--mist);
+    }
+    .visual-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--stone);
+      letter-spacing: 0.02em;
+    }
+    .visual-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .visual-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #D2DAD5;
+    }
+    .visual-dots span:nth-child(1) { background: #B9C8C0; }
+    .diagram {
+      width: 100%;
+      height: auto;
+    }
+    .visual-caption {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--mist);
+      font-size: 12px;
+      color: var(--stone);
+      line-height: 1.7;
+      font-family: var(--mono);
+    }
+
+    /* Signal strip */
+    .signals {
+      padding: 0 0 8px;
+    }
+    .signals-inner {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid var(--mist);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.55);
+      overflow: hidden;
+    }
+    .signal {
+      padding: 22px 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      border-right: 1px solid var(--mist);
+    }
+    .signal:last-child { border-right: 0; }
+    .signal-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--moss-pale);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--moss);
+    }
+    .signal-icon svg { width: 20px; height: 20px; }
+    .signal h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .signal p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--stone);
+    }
+    /* Sections */
+    .section {
+      padding: 64px 0;
+    }
+    .section-divider {
+      border-top: 1px solid var(--mist);
+    }
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: 40px;
+      margin-bottom: 36px;
+      align-items: end;
+    }
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--moss);
+      margin-bottom: 14px;
+    }
+    .section-kicker::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: var(--moss-light);
+    }
+    .section-head h2 {
+      font-family: var(--serif);
+      font-size: clamp(30px, 3.8vw, 44px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--ink-soft);
+      max-width: 38em;
+      font-size: 16px;
+      line-height: 1.8;
+      padding-bottom: 4px;
+    }
+
+    /* Layers */
+    .layers {
+      display: grid;
+      gap: 18px;
+    }
+    .layer {
+      display: grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 240px) minmax(0, 1fr);
+      gap: 28px;
+      padding: 28px 28px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid var(--mist);
+      border-radius: 10px;
+      align-items: start;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .layer:hover {
+      border-color: #C2CEC7;
+      box-shadow: 0 6px 18px rgba(27, 30, 28, 0.04);
+    }
+    .layer-top {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .layer-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--moss-pale);
+      border: 1px solid #D5E0D9;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--moss);
+      flex-shrink: 0;
+    }
+    .layer-icon svg { width: 22px; height: 22px; }
+    .layer-name {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 5px;
+      letter-spacing: -0.01em;
+    }
+    .layer-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--stone);
+      max-width: 26em;
+    }
+    .layer-flow {
+      padding-top: 4px;
+    }
+    .flow-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--stone);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .flow-track {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .flow-node {
+      padding: 6px 10px;
+      background: var(--paper);
+      border: 1px solid var(--mist);
+      border-radius: 5px;
+    }
+    .flow-arrow {
+      color: var(--moss-light);
+      display: inline-flex;
+      align-items: center;
+    }
+    .flow-arrow svg { width: 16px; height: 16px; }
+    .layer-detail {
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--ink-soft);
+      margin: 0;
+      max-width: 36em;
+    }
+    .layer-cmds {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cmd-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      background: #F1F4F2;
+      border: 1px solid #DEE5E0;
+      border-radius: 4px;
+      color: #4A5A52;
+    }
+
+    /* Code/install */
+    .code-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .code-card {
+      background: #fff;
+      border: 1px solid var(--mist);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .code-card-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--mist);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-height: 88px;
+    }
+    .code-card-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--moss-pale);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--moss);
+      flex-shrink: 0;
+    }
+    .code-card-icon svg { width: 18px; height: 18px; }
+    .code-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+    .code-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--stone);
+      line-height: 1.7;
+      max-width: 34em;
+    }
+    pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.8;
+      background: var(--code-bg);
+      padding: 22px 22px;
+      overflow-x: auto;
+      color: var(--code-ink);
+    }
+    .code-card pre {
+      flex: 1;
+    }
+    code { font-family: var(--mono); }
+    pre .cm { color: #8B9892; }
+    pre .kw { color: #9FC7AE; }
+    pre .fn { color: #E7D8A8; }
+    pre .st { color: #D7C9A7; }
+
+    /* Workflows */
+    .workflows {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .workflow {
+      padding: 26px 24px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid var(--mist);
+      border-radius: 10px;
+    }
+    .workflow-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--moss-pale);
+      border: 1px solid #D5E0D9;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--moss);
+      margin-bottom: 18px;
+    }
+    .workflow-icon svg { width: 20px; height: 20px; }
+    .workflow h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+    .workflow .flow-path {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--moss);
+      margin: 0 0 14px;
+      line-height: 1.7;
+    }
+    .workflow p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ink-soft);
+      max-width: 30em;
+    }
+    .workflow p code, .install-note code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: #EDF1EE;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* CLI */
+    .cli-wrap {
+      background: #fff;
+      border: 1px solid var(--mist);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cli-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--mist);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: #FBFCFA;
+    }
+    .cli-head-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cli-head-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--moss-pale);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--moss);
+    }
+    .cli-head-icon svg { width: 18px; height: 18px; }
+    .cli-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .cli-head p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--stone);
+    }
+    .cli-command {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 12px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 5px;
+    }
+    .cli-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cli-list li {
+      display: grid;
+      grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid #E7EBE8;
+      border-right: 1px solid #E7EBE8;
+      font-size: 13px;
+      align-items: baseline;
+    }
+    .cli-list li:nth-child(2n) { border-right: 0; }
+    .cli-list li:nth-last-child(1),
+    .cli-list li:nth-last-child(2) { border-bottom: 0; }
+    .cli-list code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--moss);
+      font-weight: 500;
+    }
+    .cli-list span {
+      color: var(--stone);
+      line-height: 1.65;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 34px 0 44px;
+      border-top: 1px solid var(--mist);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .footer-brand {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .footer-brand p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--stone);
+      line-height: 1.7;
+      max-width: 28em;
+    }
+    .footer-name {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .footer-credit {
+      margin-top: 10px !important;
+      font-size: 12px !important;
+      color: #7A8480;
+    }
+    .footer-links {
+      display: flex;
+      gap: 22px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: var(--stone);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .footer-links a:hover { color: var(--ink); }
+    .footer-links svg { width: 15px; height: 15px; }
+
+    /* Reveal */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0;
+      animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .d1 { animation-delay: 0.05s; }
+    .d2 { animation-delay: 0.15s; }
+    .d3 { animation-delay: 0.25s; }
+    .d4 { animation-delay: 0.35s; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; animation: none; transform: none; }
+      .btn-primary, .layer, .nav-gh { transition: none; }
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .hero-visual { max-width: 720px; }
+      .signals-inner { grid-template-columns: 1fr; }
+      .signal { border-right: 0; border-bottom: 1px solid var(--mist); }
+      .signal:last-child { border-bottom: 0; }
+      .section-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 28px; }
+      .layer { grid-template-columns: 1fr; gap: 18px; }
+      .code-grid { grid-template-columns: 1fr; }
+      .workflows { grid-template-columns: 1fr; }
+      .cli-list { grid-template-columns: 1fr; }
+      .cli-list li { border-right: 0; }
+      .cli-list li:nth-last-child(2) { border-bottom: 1px solid #E7EBE8; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      .wrap { padding: 0 20px; }
+      .hero { padding: 44px 0 28px; }
+      .topbar-inner { flex-wrap: wrap; gap: 14px; }
+      .topnav { width: 100%; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+      .section { padding: 48px 0; }
+      .layer { padding: 22px 20px; }
+      .cli-list li { grid-template-columns: 1fr; gap: 4px; padding: 14px 18px; }
+      .cli-head { padding: 18px; }
+      pre { padding: 18px; font-size: 12px; }
+      .hero-visual { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="#">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 4.5h4M3 8h2.5M3 11.5h4" stroke="#F3F6F4" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="11" cy="5" r="1.5" fill="#B9D1C3"/>
+            <circle cx="11" cy="11" r="1.5" fill="#B9D1C3"/>
+            <path d="M11 6.5v3" stroke="#B9D1C3" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+        </span>
+        agent-models
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#layers">Layers</a>
+        <a href="#start">Get started</a>
+        <a href="#cli">CLI</a>
+        <a class="nav-gh" href="https://github.com/szaranger/agent-models">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.62 7.62 0 0 1 4.01 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-main">
+          <p class="eyebrow reveal d1"><span class="eyebrow-line" aria-hidden="true"></span>Python library for adaptive AI agents</p>
+          <h1 class="reveal d2">Agents that learn from <em>their own work.</em></h1>
+          <p class="lede reveal d3">
+            agent-models gives your agent three ways to improve: turn traces into reusable skills,
+            turn code into a queryable graph, and route each prompt to the right model.
+          </p>
+          <div class="hero-actions reveal d4">
+            <a class="btn-primary" href="https://github.com/szaranger/agent-models">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.62 7.62 0 0 1 4.01 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              View on GitHub
+            </a>
+            <a class="btn-secondary" href="#start">Read the quick start</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal d4" aria-label="Diagram showing the three adaptation layers">
+          <div class="visual-head">
+            <span class="visual-title">adaptation map</span>
+            <div class="visual-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <svg class="diagram" viewBox="0 0 520 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Behavior turns traces into skills. Knowledge turns code into graph context. Model routes queries to responses.">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M1 1.5L8 5L1 8.5" stroke="#6F8A7C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+
+            <!-- Row labels -->
+            <text x="20" y="52" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#1A1E1C">Behavior</text>
+            <text x="20" y="70" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#68716C">learn from traces</text>
+
+            <text x="20" y="142" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#1A1E1C">Knowledge</text>
+            <text x="20" y="160" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#68716C">map the codebase</text>
+
+            <text x="20" y="232" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#1A1E1C">Model</text>
+            <text x="20" y="250" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#68716C">route each prompt</text>
+
+            <!-- Dividers -->
+            <line x1="140" y1="26" x2="140" y2="274" stroke="#D8E0DA" stroke-width="1"/>
+            <line x1="20" y1="98" x2="500" y2="98" stroke="#E3E8E4" stroke-width="1"/>
+            <line x1="20" y1="188" x2="500" y2="188" stroke="#E3E8E4" stroke-width="1"/>
+
+            <!-- Behavior flow -->
+            <rect x="160" y="40" width="74" height="34" rx="6" fill="#F6F8F6" stroke="#C8D5CD" stroke-width="1"/>
+            <text x="197" y="61" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#355847">traces</text>
+            <line x1="236" y1="57" x2="282" y2="57" stroke="#6F8A7C" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <rect x="286" y="40" width="74" height="34" rx="6" fill="#F6F8F6" stroke="#C8D5CD" stroke-width="1"/>
+            <text x="323" y="61" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#355847">drafts</text>
+            <line x1="362" y1="57" x2="408" y2="57" stroke="#6F8A7C" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <rect x="412" y="40" width="74" height="34" rx="6" fill="#355847" stroke="#355847" stroke-width="1"/>
+            <text x="449" y="61" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F2F6F3">skills</text>
+
+            <!-- Knowledge flow -->
+            <rect x="160" y="130" width="74" height="34" rx="6" fill="#F6F8F6" stroke="#C8D5CD" stroke-width="1"/>
+            <text x="197" y="151" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#355847">code</text>
+            <line x1="236" y1="147" x2="282" y2="147" stroke="#6F8A7C" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <rect x="286" y="130" width="74" height="34" rx="6" fill="#F6F8F6" stroke="#C8D5CD" stroke-width="1"/>
+            <text x="323" y="151" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#355847">graph</text>
+            <line x1="362" y1="147" x2="408" y2="147" stroke="#6F8A7C" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <rect x="412" y="130" width="74" height="34" rx="6" fill="#355847" stroke="#355847" stroke-width="1"/>
+            <text x="449" y="151" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F2F6F3">context</text>
+
+            <!-- Model flow -->
+            <rect x="160" y="220" width="74" height="34" rx="6" fill="#F6F8F6" stroke="#C8D5CD" stroke-width="1"/>
+            <text x="197" y="241" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#355847">query</text>
+            <line x1="236" y1="237" x2="282" y2="237" stroke="#6F8A7C" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <rect x="286" y="220" width="74" height="34" rx="6" fill="#F6F8F6" stroke="#C8D5CD" stroke-width="1"/>
+            <text x="323" y="241" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#355847">route</text>
+            <line x1="362" y1="237" x2="408" y2="237" stroke="#6F8A7C" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <rect x="412" y="220" width="74" height="34" rx="6" fill="#355847" stroke="#355847" stroke-width="1"/>
+            <text x="449" y="241" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F2F6F3">response</text>
+
+            <!-- Small node dots -->
+            <circle cx="490" cy="57" r="2" fill="#9BB5A6"/>
+            <circle cx="490" cy="147" r="2" fill="#9BB5A6"/>
+            <circle cx="490" cy="237" r="2" fill="#9BB5A6"/>
+          </svg>
+          <div class="visual-caption">Three independent layers, one library. Use any layer on its own.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="signals">
+      <div class="wrap">
+        <div class="signals-inner">
+          <div class="signal">
+            <div class="signal-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="m9 14 2 2 4-5"/></svg>
+            </div>
+            <div>
+              <h3>Trace to skill</h3>
+              <p>Turn real agent runs into reviewed, promotable skills.</p>
+            </div>
+          </div>
+          <div class="signal">
+            <div class="signal-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><circle cx="18" cy="17" r="1.5"/><path d="M8.2 7.1 15.8 6.2M7.2 8.2l3.6 7.2M15.8 8.6 13.3 15.5M14 17.5l2.5-.2"/></svg>
+            </div>
+            <div>
+              <h3>Code to context</h3>
+              <p>Build a knowledge graph and retrieve what matters for a task.</p>
+            </div>
+          </div>
+          <div class="signal">
+            <div class="signal-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15 21 21"/><path d="M4 4l5 5"/></svg>
+            </div>
+            <div>
+              <h3>Prompt to route</h3>
+              <p>Send each query to the base model or the right adapter.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section section-divider" id="layers">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">The library</p>
+            <h2>Three layers of adaptation</h2>
+          </div>
+          <p>Each layer handles a different kind of learning. Use one on its own, or wire them together into a single pipeline.</p>
+        </div>
+
+        <div class="layers">
+          <article class="layer">
+            <div class="layer-top">
+              <div class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="m9 14 2 2 4-5"/></svg>
+              </div>
+              <div>
+                <p class="layer-name">Behavior adaptation</p>
+                <p class="layer-desc">Learn from what the agent already did.</p>
+              </div>
+            </div>
+            <div class="layer-flow">
+              <span class="flow-label">Flow</span>
+              <div class="flow-track">
+                <span class="flow-node">traces</span>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8h9m-3-3 3 3-3 3"/></svg></span>
+                <span class="flow-node">drafts</span>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8h9m-3-3 3 3-3 3"/></svg></span>
+                <span class="flow-node">skills</span>
+              </div>
+            </div>
+            <div>
+              <p class="layer-detail">Induce candidate skills from agent traces, review them with a human in the loop, and promote approved skills into a reusable Skill Box.</p>
+              <div class="layer-cmds">
+                <span class="cmd-pill">trace-stats</span>
+                <span class="cmd-pill">induce</span>
+                <span class="cmd-pill">review</span>
+                <span class="cmd-pill">skills</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="layer">
+            <div class="layer-top">
+              <div class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><circle cx="18" cy="17" r="1.5"/><path d="M8.2 7.1 15.8 6.2M7.2 8.2l3.6 7.2M15.8 8.6 13.3 15.5M14 17.5l2.5-.2"/></svg>
+              </div>
+              <div>
+                <p class="layer-name">Knowledge adaptation</p>
+                <p class="layer-desc">Give the agent a map of the code it works in.</p>
+              </div>
+            </div>
+            <div class="layer-flow">
+              <span class="flow-label">Flow</span>
+              <div class="flow-track">
+                <span class="flow-node">code</span>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8h9m-3-3 3 3-3 3"/></svg></span>
+                <span class="flow-node">graph</span>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8h9m-3-3 3 3-3 3"/></svg></span>
+                <span class="flow-node">context</span>
+              </div>
+            </div>
+            <div>
+              <p class="layer-detail">Build a code knowledge graph, retrieve relevant symbols with anchor + PageRank (with lexical baselines), and keep it current with incremental updates.</p>
+              <div class="layer-cmds">
+                <span class="cmd-pill">graph-build</span>
+                <span class="cmd-pill">graph-query</span>
+                <span class="cmd-pill">graph-update</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="layer">
+            <div class="layer-top">
+              <div class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15 21 21"/><path d="M4 4l5 5"/></svg>
+              </div>
+              <div>
+                <p class="layer-name">Model adaptation</p>
+                <p class="layer-desc">Pick the right model for the job.</p>
+              </div>
+            </div>
+            <div class="layer-flow">
+              <span class="flow-label">Flow</span>
+              <div class="flow-track">
+                <span class="flow-node">query</span>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8h9m-3-3 3 3-3 3"/></svg></span>
+                <span class="flow-node">route</span>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8h9m-3-3 3 3-3 3"/></svg></span>
+                <span class="flow-node">response</span>
+              </div>
+            </div>
+            <div>
+              <p class="layer-detail">Route prompts to a base model or a specialized adapter, run inference, and inspect training or quantization artifacts with built-in analysis helpers.</p>
+              <div class="layer-cmds">
+                <span class="cmd-pill">route</span>
+                <span class="cmd-pill">model-generate</span>
+                <span class="cmd-pill">model-analyze</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="section section-divider" id="start">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Get started</p>
+            <h2>Install it, then run a layer</h2>
+          </div>
+          <p>Install from source, point the library at your data, and use the CLI or Python API to run a workflow.</p>
+        </div>
+
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-card-head">
+              <div class="code-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/><path d="m14 4-4 16"/></svg>
+              </div>
+              <div>
+                <h3>Install</h3>
+                <p>Base install for the core library, with extras for LLMs, graphs, or Hugging Face models.</p>
+              </div>
+            </div>
+<pre><span class="cm"># base + dev tools</span>
+pip install -e ".[dev]"
+
+<span class="cm"># optional extras</span>
+pip install -e ".[llm]"    <span class="cm"># LLM clients (e.g. OpenAI)</span>
+pip install -e ".[graph]"  <span class="cm"># networkx</span>
+pip install -e ".[hf]"     <span class="cm"># transformers / peft / torch</span></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-head">
+              <div class="code-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m6.3 6.3 2.8 2.8"/><path d="M2 12h4"/><path d="m6.3 17.7 2.8-2.8"/><path d="M12 22v-4"/><path d="m17.7 17.7-2.8-2.8"/><path d="M22 12h-4"/><path d="m17.7 6.3-2.8 2.8"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </div>
+              <div>
+                <h3>Quick start</h3>
+                <p>Configure settings, load a trace, and route a query with the built-in router.</p>
+              </div>
+            </div>
+<pre><span class="kw">from</span> agent_models.common.config <span class="kw">import</span> Settings
+<span class="kw">from</span> agent_models.common.schemas <span class="kw">import</span> Trace
+<span class="kw">from</span> agent_models.model <span class="kw">import</span> ModelRouter
+
+settings = Settings()
+trace = Trace(id=<span class="st">"t1"</span>, events=[])
+
+decision = ModelRouter().route(
+    <span class="st">"Could you please rewrite this politely?"</span>
+)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="workflows">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Workflows</p>
+            <h2>From raw input to a usable artifact</h2>
+          </div>
+          <p>Each layer has a small set of commands that take you from source data to something the agent can use.</p>
+        </div>
+
+        <div class="workflows">
+          <div class="workflow">
+            <div class="workflow-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/><path d="M4 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/><path d="M4 19a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+            </div>
+            <h3>Behavior</h3>
+            <p class="flow-path">traces &rarr; induce &rarr; review &rarr; promote</p>
+            <p>Analyze trace stats, induce skill drafts, review them, and promote approved skills into <code>skills/</code>.</p>
+          </div>
+
+          <div class="workflow">
+            <div class="workflow-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.1 15.8 6.2M7.2 8.2l3.6 7.2M15.8 8.6 13.3 15.5"/></svg>
+            </div>
+            <h3>Knowledge</h3>
+            <p class="flow-path">source &rarr; build &rarr; query &rarr; update</p>
+            <p>Build a graph from a codebase, query it for relevant context, and keep it current with incremental updates.</p>
+          </div>
+
+          <div class="workflow">
+            <div class="workflow-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M18.5 5.5 16.3 7.7"/><path d="M21 12h-3"/><path d="M18.5 18.5 16.3 16.3"/><path d="M12 21v-3"/><path d="M5.5 18.5 7.7 16.3"/><path d="M3 12h3"/><path d="M5.5 5.5 7.7 7.7"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3>Model</h3>
+            <p class="flow-path">prompt &rarr; route &rarr; generate &rarr; analyze</p>
+            <p>Route a prompt to the right model, generate a response, and analyze training or quantization artifacts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="cli">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Command line</p>
+            <h2>One entry point for every layer</h2>
+          </div>
+          <p>Run the unified CLI as a module, or use the installed console scripts after setup.</p>
+        </div>
+
+        <div class="cli-wrap">
+          <div class="cli-head">
+            <div class="cli-head-left">
+              <div class="cli-head-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              </div>
+              <div>
+                <h3>CLI commands</h3>
+                <p>Also available as <code>agent-models</code> after install.</p>
+              </div>
+            </div>
+            <div class="cli-command">python -m agent_models &lt;command&gt;</div>
+          </div>
+          <ul class="cli-list">
+            <li><code>trace-stats</code> <span>Summarize trace outcomes and tool usage.</span></li>
+            <li><code>induce</code> <span>Induce skill drafts from traces.</span></li>
+            <li><code>review</code> <span>Review drafts and promote skills.</span></li>
+            <li><code>skills</code> <span>List or render promoted skills.</span></li>
+            <li><code>graph-build</code> <span>Build a code knowledge graph.</span></li>
+            <li><code>graph-query</code> <span>Retrieve relevant graph context.</span></li>
+            <li><code>graph-update</code> <span>Apply an incremental graph update.</span></li>
+            <li><code>graph-benchmark</code> <span>Benchmark retrieval against queries.</span></li>
+            <li><code>route</code> <span>Route a prompt to a model or adapter.</span></li>
+            <li><code>model-generate</code> <span>Generate a response from the chosen path.</span></li>
+            <li><code>model-analyze</code> <span>Inspect training and quantization artifacts.</span></li>
+            <li><code>validate</code> <span>Run end-to-end validation and reports.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <div class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 4.5h4M3 8h2.5M3 11.5h4" stroke="#F3F6F4" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="11" cy="5" r="1.5" fill="#B9D1C3"/>
+            <circle cx="11" cy="11" r="1.5" fill="#B9D1C3"/>
+            <path d="M11 6.5v3" stroke="#B9D1C3" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="footer-name">agent-models</span>
+          <p>A Python library for building adaptive AI agents across behavior, knowledge, and model layers.</p>
+          <p class="footer-credit">Built by Sean Amarasinghe</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/szaranger/agent-models">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.62 7.62 0 0 1 4.01 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          Repository
+        </a>
+        <a href="https://github.com/szaranger/agent-models#readme">README</a>
+        <a href="https://github.com/szaranger/agent-models/blob/main/CONTRIBUTING.md">Contributing</a>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

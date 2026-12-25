@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="agent-models logo">
+  <defs>
+    <style>
+      .bg { fill: #355847; }
+      .line { stroke: #F3F6F4; stroke-width: 10; stroke-linecap: round; fill: none; }
+      .node { fill: #B9D1C3; }
+      .link { stroke: #B9D1C3; stroke-width: 8; stroke-linecap: round; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" x="16" y="16" width="224" height="224" rx="56"/>
+  <path class="line" d="M72 92h52M72 128h32M72 164h52"/>
+  <circle class="node" cx="168" cy="96" r="14"/>
+  <circle class="node" cx="168" cy="160" r="14"/>
+  <path class="link" d="M168 110v36"/>
+</svg>
